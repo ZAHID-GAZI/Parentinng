@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 
@@ -219,7 +219,7 @@ export default function HomePage() {
   );
 }
 
-function Header({ action }: { action?: React.ReactNode }) {
+function Header({ action }: { action?: ReactNode }) {
   return <header className="topbar"><div className="topbar-inner"><div className="brand"><span className="brand-mark">F</span>Family Monitor</div>{action}</div></header>;
 }
 
@@ -242,14 +242,18 @@ function DeviceEditor({ device, name, labels, busy, setName, setLabels, onSave, 
 }
 
 function PairingDialog({ pairing, onClose }: { pairing: { image: string; expiresAt: string }; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => dialog?.close();
+  }, []);
   return (
-    <div className="pairing-backdrop" role="presentation" onClick={onClose}>
-      <section className="pairing-dialog" role="dialog" aria-modal="true" aria-labelledby="pair-title" onClick={(event) => event.stopPropagation()}>
-        <button className="button ghost" style={{ float: "right" }} onClick={onClose}>Close</button>
-        <h2 id="pair-title">Pair a child device</h2>
-        <p className="subtle">Scan this QR with Child Mode. It expires at {new Date(pairing.expiresAt).toLocaleTimeString()}.</p>
-        <img className="qr" src={pairing.image} alt="Time-limited device pairing QR code" />
-      </section>
-    </div>
+    <dialog ref={dialogRef} className="pairing-dialog" onCancel={(event) => { event.preventDefault(); onClose(); }}>
+      <button className="button ghost" style={{ float: "right" }} onClick={onClose}>Close</button>
+      <h2 id="pair-title">Pair a child device</h2>
+      <p className="subtle">Scan this QR with Child Mode. It expires at {new Date(pairing.expiresAt).toLocaleTimeString()}.</p>
+      <img className="qr" src={pairing.image} alt="Time-limited device pairing QR code" />
+    </dialog>
   );
 }
