@@ -1,0 +1,39 @@
+# Family Notification Monitor (FNM)
+
+FNM is a consent-first family device dashboard. Child Mode must clearly show when sync is active, what is collected, and how to stop it. FNM does not support stealth monitoring or collecting passwords, authentication codes, banking details, or SMS verification codes.
+
+> **Hosting:** Vercel Hobby is intended for non-commercial use. Do not use this deployment for commercial activity.
+
+## Phone-only setup
+
+Wait until all Phase 1 files are added before deploying. Add files from the repository page using **Add file → Create new file**. Enter each path as shown in the file heading, paste its complete contents, then select **Commit changes**.
+
+### 1. Supabase
+
+1. Create a Supabase project.
+2. Open **Project Settings → API** and copy the Project URL, anon/public key, and service-role key. Never put the service-role key in browser code or the Android app.
+3. Open **SQL Editor → New query**. Run migrations in this order:
+   1. `supabase/migrations/001_core.sql`
+   2. `supabase/migrations/002_devices_pairing.sql`
+4. Do not run `supabase/seed.sql` in production. It is development-only and off by default.
+
+### 2. Vercel
+
+1. In Vercel, select **Add New → Project**, then import this private GitHub repository.
+2. Set **Root Directory** to `web`.
+3. Under **Settings → Environment Variables**, add these names for the Production and Preview environments:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `NEXT_PUBLIC_APP_URL`
+   - `APP_VERSION`
+4. Use the values copied from Supabase for its URL and keys. Set `NEXT_PUBLIC_APP_URL` to the deployed HTTPS origin and `APP_VERSION` to the release version. Do not commit real keys or create `.env` files.
+5. Select **Deploy**. Check `https://YOUR-DOMAIN/api/health` on your phone.
+
+### 3. Android (Phase 4)
+
+Android apps and the GitHub Actions APK workflow will be delivered in Phase 4. The phone-only guide will explain how to download the workflow artifact, install the APK, allow installation from that source, and grant Notification Access.
+
+## Privacy and consent
+
+Parents must explain the monitoring and obtain appropriate consent. Children can see the active sync notice and stop sync on their device. Data collection must follow the visible per-device settings and server-enforced exclusions.
