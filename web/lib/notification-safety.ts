@@ -31,7 +31,7 @@ export function sanitizeNotification(input: {
   const packageName = input.packageName.toLowerCase().trim();
   const excluded = new Set([
     ...DEFAULT_EXCLUDED_PACKAGES,
-    ...(input.additionalExcludedPackages ?? []).map((item) => item.toLower())
+    ...(input.additionalExcludedPackages ?? []).map((item) => item.toLowerCase())
   ]);
   if (excluded.has(packageName)) {
     return { drop: true, packageName, title: null, content: null, category: input.category ?? null };
