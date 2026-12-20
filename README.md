@@ -18,6 +18,8 @@ Wait until all Phase 1 files are added before deploying. Add files from the repo
    3. `supabase/migrations/003_notification_activity.sql`
    4. `supabase/migrations/004_retention.sql`
    5. `supabase/migrations/005_phase2_indexes.sql`
+   6. `supabase/migrations/006_device_groups.sql`
+   7. `supabase/migrations/007_family_security.sql`
 4. Do not run `supabase/seed.sql` in production. It is development-only and off by default.
 
 ### 2. Vercel

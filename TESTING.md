@@ -69,3 +69,17 @@ order by e.created_at;
 ```
 
 Run this preview only after migrations 003 and 004. The retention cron is idempotent: rows that remain expired are deleted once, and repeated runs delete no additional rows.
+
+## Phase 3 phone checklist
+
+- [ ] Open `/overview` on the phone and confirm it shows real database counts, not seed values.
+- [ ] Confirm online, syncing, offline and needs-attention totals add logically across connected devices.
+- [ ] Open `/groups`, create a group, and reload; confirm the group persists.
+- [ ] Rename and delete a group and confirm membership is removed safely.
+- [ ] Move a real device into a group and confirm the group summary updates.
+- [ ] Confirm group membership does not expose a device that belongs to another parent.
+- [ ] Open `/health` and compare status with the device heartbeat and last sync timestamps.
+- [ ] Open `/family`, add a family member, reload, and confirm the role persists.
+- [ ] Open `/security` and confirm only security-relevant audit entries for the signed-in parent are visible.
+- [ ] Open `/settings` and confirm account, privacy and hosting information render on a phone.
+- [ ] Confirm no fake DEV DATA label or sample numbers appear in production.
