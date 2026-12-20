@@ -70,9 +70,10 @@ h2 { margin-bottom: 6px; font-size: 1.2rem; letter-spacing: -.02em; }
 .notice { margin: 14px 0; padding: 12px 14px; border-radius: 12px; color: #164E63; background: #CFFAFE; }
 .error { color: #991B1B; background: #FEE2E2; }
 .empty { padding: 34px 22px; text-align: center; }
+.empty-icon { margin: 0 auto 14px; }
 .qr { display: block; width: min(260px, 100%); margin: 16px auto; border: 10px solid white; border-radius: 12px; }
-.pairing-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 14px; background: #17203366; }
-.pairing-dialog { width: min(440px, 100%); padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: white; box-shadow: 0 24px 70px #17203333; }
+.pairing-dialog { width: min(440px, calc(100% - 28px)); padding: 24px; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 70px #17203333; }
+.pairing-dialog::backdrop { background: #17203366; }
 @media (max-width: 720px) {
   .topbar-inner, .main { width: min(100% - 28px, 560px); }
   .main { padding-top: 26px; }
