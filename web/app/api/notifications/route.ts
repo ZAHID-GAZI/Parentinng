@@ -1,6 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthenticatedParent } from "@/lib/supabase/server";
+import { getDeviceSession } from "@/lib/supabase/device-session";
+import { sanitizeNotification } from "@/lib/notification-safety";
+
+const IngestSchema = z.object({
+  packageName: z.string().trim().min(1).max(160),
+  title: z.string().trim().max(500).optional(),
+  content: z.string().trim().max(2000).optional(),
+  category: z.string().trim().max(80).optional(),
+  deliveredAt: z.string().datetime().optional()
+});
+
+export async function POST(request: NextRequest) {
+  const auth = await getDeviceSession(request);
+  if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const parsed = IngestSchema.safeParse(await request.json().catch(() => ({})));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid notification." }, { status: 400 });
+
+  const { data: device, error: deviceError } = await auth.service
+    .from("child_devices")
+    .select("id,content_storage_enabled")
+    .eq("id", auth.session.device_id)
+    .eq("parent_id", auth.session.parent_id)
+    .eq("active", true)
+    .maybeSingle();
+  if (deviceError || !device) return NextResponse.json({ error: "Device not found." }, { status: 401 });
+
+  const safe = sanitizeNotification({
+    packageName: parsed.data.packageName,
+    title: parsed.data.title,
+    content: parsed.data.content,
+    category: parsed.data.category,
+    storeContent: device.content_storage_enabled
+  });
+  if (safe.drop) return NextResponse.json({ accepted: false, reason: "excluded-sensitive-content" });
+
+  const { error } = await auth.service.from("notification_events").insert({
+    parent_id: auth.session.parent_id,
+    device_id: device.id,
+    package_name: safe.packageName,
+    title: safe.title,
+    content: safe.content,
+    category: safe.category,
+    delivered_at: parsed.data.deliveredAt ?? new Date().toISOString()
+  });
+  if (error) return NextResponse.json({ error: "Could not store notification." }, { status: 500 });
+  return NextResponse.json({ accepted: true });
+}
 
 const QuerySchema = z.object({
   deviceId: z.string().uuid().optional(),
