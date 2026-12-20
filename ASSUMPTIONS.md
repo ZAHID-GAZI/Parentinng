@@ -9,3 +9,7 @@
 7. **Initial sign-in:** Parent accounts are created through Supabase Auth; the app does not provide password storage of its own.
 8. **Deployment:** The project is non-commercial on Vercel Hobby. Production secrets are configured in Vercel Environment Variables.
 9. **Phase boundaries:** Phase 1 delivers authentication, pairing foundation, and device management. Notification activity, broader dashboard sections, and Android apps are later phases; they are not represented as complete before delivery.
+10. **Android pairing:** Child Mode scans the dashboard QR and exchanges the one-time token for a private session token over HTTPS.
+11. **Session storage:** Android stores the raw session token only in app-private shared preferences. The server stores only a SHA-256 hash.
+12. **Heartbeat scheduling:** Android uses an AlarmManager broadcast scheduled every 60 seconds because Vercel does not support persistent Android-connected sockets or background workers.
+13. **Parent APK:** The initial Parent APK opens a pairing-guidance screen; the dashboard remains the primary pairing and device-management interface.

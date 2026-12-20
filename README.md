@@ -20,6 +20,7 @@ Wait until all Phase 1 files are added before deploying. Add files from the repo
    5. `supabase/migrations/005_phase2_indexes.sql`
    6. `supabase/migrations/006_device_groups.sql`
    7. `supabase/migrations/007_family_security.sql`
+   8. `supabase/migrations/008_phase4_security.sql`
 4. Do not run `supabase/seed.sql` in production. It is development-only and off by default.
 
 ### 2. Vercel
@@ -36,8 +37,13 @@ Wait until all Phase 1 files are added before deploying. Add files from the repo
 5. Select **Deploy**. Check `https://YOUR-DOMAIN/api/health` on your phone.
 
 ### 3. Android (Phase 4)
-
-Android apps and the GitHub Actions APK workflow will be delivered in Phase 4. The phone-only guide will explain how to download the workflow artifact, install the APK, allow installation from that source, and grant Notification Access.
+1. On GitHub, open **Actions** and select **Build Android APK artifacts**.
+2. Run **Run workflow** from `main`, or wait for the workflow to run after the next push.
+3. Open the completed run and download `parent-app-debug` and `child-app-debug`.
+4. On the phone, open the downloaded `app-debug.apk`; allow installation from this source if Android asks.
+5. Install the Parent APK on the parent's phone and the Child APK on the monitored child device.
+6. In Child Mode, scan the QR shown in the dashboard **Add Device** dialog.
+7. Open **Notification Access**, enable FNM Child, return to the app, and verify that the visible sync status is active.
 
 ## Privacy and consent
 

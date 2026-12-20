@@ -83,3 +83,18 @@ Run this preview only after migrations 003 and 004. The retention cron is idempo
 - [ ] Open `/security` and confirm only security-relevant audit entries for the signed-in parent are visible.
 - [ ] Open `/settings` and confirm account, privacy and hosting information render on a phone.
 - [ ] Confirm no fake DEV DATA label or sample numbers appear in production.
+
+## Phase 4 phone checklist
+
+- [ ] Open **GitHub → Actions** on the phone and confirm `Build Android APK artifacts` completed for both parent and child apps.
+- [ ] Download `parent-app-debug` and install it.
+- [ ] Download `child-app-debug` and install it on a separate child device or test profile.
+- [ ] In the dashboard, open **Add Device** and confirm the QR contains only the pairing token and API HTTPS URL.
+- [ ] Scan the QR in Child Mode; confirm valid pairing succeeds once.
+- [ ] Scan or reuse the same QR again and confirm it is rejected.
+- [ ] Confirm the visible consent screen says notification sync status is active or stopped.
+- [ ] Open Android Notification Access settings and enable FNM Child.
+- [ ] Confirm the child sends a heartbeat at about 60-second intervals and the dashboard status becomes Online.
+- [ ] Trigger a notification and confirm no OTP, password, banking or authentication-app content is stored.
+- [ ] Tap **Stop sync** in Child Mode and confirm sync stops visibly and the server audit contains `child_sync_stopped`.
+- [ ] Revoke the child from the dashboard and confirm the next heartbeat or notification request returns `401`.
