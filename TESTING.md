@@ -42,3 +42,30 @@ The SQL Editor runs as an administrator for setup, then switches to the `authent
 ## Pairing and revocation
 
 Pairing cannot be fully verified until the child app is delivered in Phase 4. At that point, this document will include the phone-browser steps for valid, expired, and reused tokens, plus the revoked-device `401` check.
+
+## Phase 2 phone checklist
+
+- [ ] Open `/activity` on a phone-width browser and confirm no fake or seeded events are displayed.
+- [ ] Confirm the device filter accepts a real paired device UUID and only its events are shown.
+- [ ] Confirm the app filter matches the exact Android package name.
+- [ ] Type a search term and wait 300 ms; confirm results update without a full page reload.
+- [ ] Switch between newest and oldest; confirm both orders are database-backed.
+- [ ] Load the next page and confirm existing rows remain without duplicate entries.
+- [ ] Open exclusion settings and confirm authentication codes, SMS verification, banking information, passwords, and the default excluded package list are visible.
+- [ ] Delete one device's history and confirm a reload shows that device's rows removed.
+- [ ] Delete all history and confirm a reload shows no notification rows.
+- [ ] Open the retention preview in Supabase; confirm it lists only rows older than each device's configured retention period.
+
+```sql
+select
+  e.id,
+  e.device_id,
+  e.created_at,
+  d.retention_days
+from public.notification_events e
+join public.child_devices d on d.id = e.device_id
+where e.created_at < now() - make_interval(days => d.retention_days)
+order by e.created_at;
+```
+
+Run this preview only after migrations 003 and 004. The retention cron is idempotent: rows that remain expired are deleted once, and repeated runs delete no additional rows.
